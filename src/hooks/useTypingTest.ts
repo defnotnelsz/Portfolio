@@ -2,7 +2,8 @@ import { useState, useEffect, useCallback, useRef } from 'react';
 import { 
   type Difficulty, 
   type Duration, 
-  getRandomPassage 
+  extendPassageQueue,
+  getNextPassage,
 } from '../data/typingPassages';
 
 export function useTypingTest(
@@ -12,7 +13,7 @@ export function useTypingTest(
   const [difficulty, setDifficultyState] = useState<Difficulty>(initialDifficulty);
   const [duration, setDurationState] = useState<Duration>(initialDuration);
 
-  const [passage, setPassage] = useState<string>(() => getRandomPassage(initialDifficulty));
+  const [passage, setPassage] = useState<string>(() => getNextPassage(initialDifficulty));
   const [input, setInput] = useState('');
   const [isActive, setIsActive] = useState(false);
   const [isFinished, setIsFinished] = useState(false);
@@ -38,7 +39,8 @@ export function useTypingTest(
     targetDuration: Duration = duration
   ) => {
     clearTimer();
-    const nextPassage = getRandomPassage(targetDifficulty, passageRef.current);
+    const nextPassage = getNextPassage(targetDifficulty, passageRef.current);
+    passageRef.current = nextPassage;
     setPassage(nextPassage);
     setInput('');
     setIsActive(false);
@@ -46,6 +48,15 @@ export function useTypingTest(
     setTimeLeft(targetDuration);
     setTimeElapsed(0);
   }, [clearTimer, difficulty, duration]);
+
+  const retrySameTest = useCallback(() => {
+    clearTimer();
+    setInput('');
+    setIsActive(false);
+    setIsFinished(false);
+    setTimeLeft(duration);
+    setTimeElapsed(0);
+  }, [clearTimer, duration]);
 
   const setDifficulty = useCallback((newDifficulty: Difficulty) => {
     setDifficultyState(newDifficulty);
@@ -83,9 +94,15 @@ export function useTypingTest(
       }, 1000);
     }
 
+    const availablePassage = extendPassageQueue(passageRef.current, difficulty, val.length);
+    if (availablePassage !== passageRef.current) {
+      passageRef.current = availablePassage;
+      setPassage(availablePassage);
+    }
+
     setInput(val);
 
-    if (val.length >= passage.length && passage.length > 0) {
+    if (val.length >= availablePassage.length && availablePassage.length > 0) {
       setIsFinished(true);
       setIsActive(false);
       clearTimer();
@@ -128,6 +145,7 @@ export function useTypingTest(
     setDuration,
     handleInput,
     resetTest,
+    retrySameTest,
     stats: getStats(),
   };
 }

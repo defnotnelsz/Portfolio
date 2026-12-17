@@ -4,6 +4,8 @@
  */
 export function scrollToHash(hash: string, isInstantOnMount: boolean = false): () => void {
   const targetId = hash.replace('#', '');
+  const prefersReducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const initialBehavior: ScrollBehavior = isInstantOnMount || prefersReducedMotion ? 'instant' : 'smooth';
   if (!targetId) {
     window.scrollTo({ top: 0, left: 0, behavior: 'instant' });
     return () => {};
@@ -19,20 +21,20 @@ export function scrollToHash(hash: string, isInstantOnMount: boolean = false): (
   };
 
   // Immediate attempt
-  scroll(isInstantOnMount ? 'instant' : 'smooth');
+  scroll(initialBehavior);
 
   // Staggered retries to absorb font loads, Framer Motion animations, and layout reflow
   const timers = [
-    setTimeout(() => scroll(isInstantOnMount ? 'instant' : 'smooth'), 50),
-    setTimeout(() => scroll('smooth'), 150),
-    setTimeout(() => scroll('smooth'), 350),
-    setTimeout(() => scroll('smooth'), 700),
-    setTimeout(() => scroll('smooth'), 1200),
+    setTimeout(() => scroll(initialBehavior), 50),
+    setTimeout(() => scroll(prefersReducedMotion ? 'instant' : 'smooth'), 150),
+    setTimeout(() => scroll(prefersReducedMotion ? 'instant' : 'smooth'), 350),
+    setTimeout(() => scroll(prefersReducedMotion ? 'instant' : 'smooth'), 700),
+    setTimeout(() => scroll(prefersReducedMotion ? 'instant' : 'smooth'), 1200),
   ];
 
   // Re-align whenever pending images finish loading
   const handleImageLoad = () => {
-    scroll('smooth');
+    scroll(prefersReducedMotion ? 'instant' : 'smooth');
   };
 
   const images = Array.from(document.querySelectorAll('img'));

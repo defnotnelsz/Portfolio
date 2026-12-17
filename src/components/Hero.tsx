@@ -49,17 +49,17 @@ export const Hero: React.FC = () => {
           <div className="pt-2 flex flex-wrap items-center gap-3.5 text-xs font-mono uppercase tracking-wider">
             <a 
               href="#projects" 
-              className="inline-flex items-center gap-2 px-4 py-2 bg-zinc-900 text-white dark:bg-white dark:text-zinc-900 font-medium hover:bg-zinc-800 dark:hover:bg-zinc-100 transition-colors"
+              className="group inline-flex items-center gap-2 px-4 py-2 bg-zinc-900 text-white dark:bg-white dark:text-zinc-900 font-medium hover:bg-zinc-800 dark:hover:bg-zinc-100 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-zinc-500"
             >
               <span>EXPLORE WORK</span>
-              <ArrowDown size={13} />
+              <ArrowDown size={13} className="transition-transform duration-200 group-hover:translate-y-0.5 motion-reduce:transition-none" />
             </a>
             <a 
               href="#contact" 
-              className="inline-flex items-center gap-2 px-4 py-2 border border-zinc-200 dark:border-zinc-800 text-zinc-700 dark:text-zinc-300 hover:text-zinc-900 dark:hover:text-zinc-100 hover:border-zinc-400 dark:hover:border-zinc-600 transition-colors"
+              className="group inline-flex items-center gap-2 px-4 py-2 border border-zinc-200 dark:border-zinc-800 text-zinc-700 dark:text-zinc-300 hover:text-zinc-900 dark:hover:text-zinc-100 hover:border-zinc-400 dark:hover:border-zinc-600 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-zinc-500"
             >
               <span>GET IN TOUCH</span>
-              <ArrowUpRight size={13} />
+              <ArrowUpRight size={13} className="transition-transform duration-200 group-hover:translate-x-0.5 group-hover:-translate-y-0.5 motion-reduce:transition-none" />
             </a>
           </div>
         </motion.div>

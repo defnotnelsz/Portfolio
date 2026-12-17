@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { useState } from 'react';
 import { socials, email } from '../data/socials';
 import { ArrowUpRight } from 'lucide-react';
 
@@ -18,6 +18,31 @@ const iconMap: Record<string, React.ReactNode> = {
 };
 
 export const Contact: React.FC = () => {
+  const [copyMessage, setCopyMessage] = useState('');
+
+  const copyEmail = async () => {
+    try {
+      await navigator.clipboard.writeText(email);
+      setCopyMessage('Email copied to clipboard.');
+    } catch {
+      const temporaryInput = document.createElement('textarea');
+      temporaryInput.value = email;
+      temporaryInput.setAttribute('readonly', '');
+      temporaryInput.style.position = 'fixed';
+      temporaryInput.style.opacity = '0';
+      document.body.appendChild(temporaryInput);
+      temporaryInput.select();
+      let copied = false;
+      try {
+        copied = document.execCommand('copy');
+      } catch {
+        copied = false;
+      }
+      temporaryInput.remove();
+      setCopyMessage(copied ? 'Email copied to clipboard.' : `Copy unavailable. Email: ${email}`);
+    }
+  };
+
   return (
     <section id="contact" className="py-16 md:py-20 lg:py-24 border-t border-zinc-200/70 dark:border-zinc-800/70 min-h-[50vh] flex flex-col justify-center">
       <div className="mb-10 md:mb-12">
@@ -45,17 +70,27 @@ export const Contact: React.FC = () => {
             </a>
           </div>
 
-          <div className="pt-4 border-t border-zinc-100 dark:border-zinc-900 flex items-center justify-between text-xs font-mono uppercase tracking-wider">
+          <div className="pt-4 border-t border-zinc-100 dark:border-zinc-900 flex flex-wrap items-center justify-between gap-3 text-xs font-mono uppercase tracking-wider">
             <span className="text-zinc-400 dark:text-zinc-500">LOCATION</span>
             <span className="font-medium text-zinc-700 dark:text-zinc-300">CEBU, PHILIPPINES</span>
           </div>
 
-          <a
-            href={`mailto:${email}`}
-            className="w-full text-center py-3 bg-zinc-900 text-white dark:bg-white dark:text-zinc-900 text-xs font-mono uppercase tracking-widest font-semibold hover:bg-zinc-800 dark:hover:bg-zinc-100 transition-colors block"
-          >
-            SEND AN EMAIL &rarr;
-          </a>
+          <div className="space-y-3">
+            <a
+              href={`mailto:${email}`}
+              className="w-full text-center py-3 bg-zinc-900 text-white dark:bg-white dark:text-zinc-900 text-xs font-mono uppercase tracking-widest font-semibold hover:bg-zinc-800 dark:hover:bg-zinc-100 transition-colors block"
+            >
+              SEND AN EMAIL &rarr;
+            </a>
+            <button
+              type="button"
+              onClick={() => void copyEmail()}
+              className="w-full border border-zinc-200 dark:border-zinc-800 py-2.5 text-xs font-mono uppercase tracking-widest text-zinc-600 dark:text-zinc-400 hover:border-zinc-500 hover:text-zinc-900 dark:hover:border-zinc-500 dark:hover:text-zinc-100 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-zinc-500"
+            >
+              COPY EMAIL
+            </button>
+            <p className="min-h-4 text-center font-mono text-[10px] text-emerald-700 dark:text-emerald-400" role="status" aria-live="polite">{copyMessage}</p>
+          </div>
         </div>
 
         {/* Social Platforms Grid */}
@@ -66,7 +101,7 @@ export const Contact: React.FC = () => {
               href={social.url}
               target="_blank"
               rel="noopener noreferrer"
-              className="group border border-zinc-200 dark:border-zinc-800 p-5 bg-white dark:bg-[#0a0a0a] frame-corner flex items-center justify-between hover:border-zinc-400 dark:hover:border-zinc-600 transition-all"
+              className="group border border-zinc-200 dark:border-zinc-800 p-5 bg-white dark:bg-[#0a0a0a] frame-corner flex items-center justify-between hover:border-zinc-400 dark:hover:border-zinc-600 transition-all focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-zinc-500"
             >
               <div className="flex items-center gap-3.5">
                 <span className="text-zinc-400 group-hover:text-zinc-900 dark:group-hover:text-zinc-100 transition-colors">
@@ -76,7 +111,7 @@ export const Contact: React.FC = () => {
                   {social.name}
                 </span>
               </div>
-              <ArrowUpRight size={16} className="text-zinc-400 group-hover:text-zinc-900 dark:group-hover:text-zinc-100 transition-colors" />
+              <ArrowUpRight size={16} className="text-zinc-400 group-hover:text-zinc-900 dark:group-hover:text-zinc-100 group-hover:translate-x-0.5 group-hover:-translate-y-0.5 transition-all motion-reduce:transition-none" />
             </a>
           ))}
         </div>

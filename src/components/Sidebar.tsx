@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { useEffect, useRef } from 'react';
 import { clsx } from 'clsx';
 import { email } from '../data/socials';
 import { Menu, X } from 'lucide-react';
@@ -14,6 +14,18 @@ interface SidebarProps {
 export const Sidebar: React.FC<SidebarProps> = ({ sections, activeSection, isMobileMenuOpen, setIsMobileMenuOpen }) => {
   const navigate = useNavigate();
   const location = useLocation();
+  const mobileMenuButtonRef = useRef<HTMLButtonElement>(null);
+
+  useEffect(() => {
+    if (location.pathname === '/about' || !isMobileMenuOpen) return;
+    const closeOnEscape = (event: KeyboardEvent) => {
+      if (event.key !== 'Escape') return;
+      setIsMobileMenuOpen(false);
+      mobileMenuButtonRef.current?.focus();
+    };
+    window.addEventListener('keydown', closeOnEscape);
+    return () => window.removeEventListener('keydown', closeOnEscape);
+  }, [isMobileMenuOpen, location.pathname, setIsMobileMenuOpen]);
 
   const scrollTo = (id: string) => {
     setIsMobileMenuOpen(false);
@@ -27,7 +39,8 @@ export const Sidebar: React.FC<SidebarProps> = ({ sections, activeSection, isMob
       if (location.pathname !== '/' || (location.hash && location.hash !== '#home')) {
         navigate('/#home');
       } else {
-        window.scrollTo({ top: 0, behavior: 'smooth' });
+        const behavior = window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'instant' : 'smooth';
+        window.scrollTo({ top: 0, behavior });
       }
       return;
     }
@@ -38,7 +51,8 @@ export const Sidebar: React.FC<SidebarProps> = ({ sections, activeSection, isMob
     } else {
       const el = document.getElementById(id);
       if (el) {
-        el.scrollIntoView({ behavior: 'smooth', block: 'start' });
+        const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+        el.scrollIntoView({ behavior: reducedMotion ? 'instant' : 'smooth', block: 'start' });
       }
     }
   };
@@ -71,7 +85,8 @@ export const Sidebar: React.FC<SidebarProps> = ({ sections, activeSection, isMob
                 key={section.id}
                 onClick={() => scrollTo(section.id)}
                 className={clsx(
-                  "group text-left flex items-center justify-between transition-all duration-200 w-full text-[13px] md:text-[13.5px] py-1.5 px-2 rounded-xs cursor-pointer",
+                  "group text-left flex items-center justify-between transition-all duration-200 w-full text-[13px] md:text-[13.5px] px-2 rounded-xs cursor-pointer",
+                  location.pathname === '/about' ? 'py-1.5' : 'min-h-11 py-2.5 md:min-h-0 md:py-1.5',
                   isActive
                     ? "text-zinc-900 dark:text-zinc-100 font-medium bg-zinc-100 dark:bg-zinc-900/80" 
                     : "text-zinc-500 dark:text-zinc-400 hover:text-zinc-900 dark:hover:text-zinc-100 hover:bg-zinc-50/80 dark:hover:bg-zinc-900/30"
@@ -116,14 +131,21 @@ export const Sidebar: React.FC<SidebarProps> = ({ sections, activeSection, isMob
       {/* Mobile Header */}
       <div className="md:hidden fixed top-0 left-0 right-0 h-16 bg-white/80 dark:bg-[#0a0a0a]/80 backdrop-blur-md z-40 border-b border-zinc-200 dark:border-zinc-800 flex items-center justify-between px-6">
         <h1 className="text-base font-semibold">Janelie Blanco</h1>
-        <button onClick={() => setIsMobileMenuOpen(!isMobileMenuOpen)} aria-label="Toggle Menu" className="p-1">
+        <button
+          ref={mobileMenuButtonRef}
+          onClick={() => setIsMobileMenuOpen(!isMobileMenuOpen)}
+          aria-label={location.pathname === '/about' ? 'Toggle Menu' : isMobileMenuOpen ? 'Close navigation menu' : 'Open navigation menu'}
+          aria-expanded={location.pathname === '/about' ? undefined : isMobileMenuOpen}
+          aria-controls={location.pathname === '/about' ? undefined : 'mobile-navigation'}
+          className={location.pathname === '/about' ? 'p-1' : 'p-1 min-h-11 min-w-11 flex items-center justify-center'}
+        >
           {isMobileMenuOpen ? <X size={22} /> : <Menu size={22} />}
         </button>
       </div>
 
       {/* Mobile Menu Overlay */}
       {isMobileMenuOpen && (
-        <div className="md:hidden fixed inset-0 z-30 bg-white dark:bg-[#0a0a0a] pt-24 px-6 pb-6 overflow-y-auto">
+        <div id={location.pathname === '/about' ? undefined : 'mobile-navigation'} className="md:hidden fixed inset-0 z-30 bg-white dark:bg-[#0a0a0a] pt-24 px-6 pb-6 overflow-y-auto">
           {navContent}
         </div>
       )}
