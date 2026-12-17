@@ -8,14 +8,13 @@ export const Projects: React.FC = () => {
   const rest = projects.slice(1);
 
   return (
-    <section id="projects" className="py-16 md:py-20 lg:py-24 border-t border-zinc-200/70 dark:border-zinc-800/70">
+    <section id="projects" className="portfolio-section section-projects py-20 md:py-28 lg:py-36 border-t border-zinc-800">
       <div className="mb-10 md:mb-12">
         <div className="font-mono text-[10px] md:text-[11px] uppercase tracking-widest text-zinc-400 dark:text-zinc-500 mb-2">
           SELECTED WORKS &middot; 03 FEATURED BUILDS
         </div>
-        <h2 className="text-2xl md:text-3xl font-bold tracking-tight">
-          <span className="text-zinc-400 font-mono text-sm mr-3 font-normal">01</span>
-          PROJECTS
+        <h2 className="section-display text-4xl md:text-6xl font-bold tracking-tight">
+          <span className="section-number">01</span> PROJECTS
         </h2>
       </div>
       

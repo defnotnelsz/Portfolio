@@ -87,6 +87,7 @@ export const Sidebar: React.FC<SidebarProps> = ({ sections, activeSection, isMob
                 className={clsx(
                   "group text-left flex items-center justify-between transition-all duration-200 w-full text-[13px] md:text-[13.5px] px-2 rounded-xs cursor-pointer",
                   location.pathname === '/about' ? 'py-1.5' : 'min-h-11 py-2.5 md:min-h-0 md:py-1.5',
+                  isActive && 'is-active',
                   isActive
                     ? "text-zinc-900 dark:text-zinc-100 font-medium bg-zinc-100 dark:bg-zinc-900/80" 
                     : "text-zinc-500 dark:text-zinc-400 hover:text-zinc-900 dark:hover:text-zinc-100 hover:bg-zinc-50/80 dark:hover:bg-zinc-900/30"

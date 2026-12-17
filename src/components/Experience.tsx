@@ -17,15 +17,14 @@ export const Experience: React.FC = () => {
   );
 
   return (
-    <section id="experience" className="py-16 md:py-20 lg:py-24 border-t border-zinc-200/70 dark:border-zinc-800/70">
+    <section id="experience" className="portfolio-section section-experience py-20 md:py-28 lg:py-36 border-t border-zinc-800">
       <div className="flex justify-between items-end mb-10 md:mb-12">
         <div>
           <div className="font-mono text-[10px] md:text-[11px] uppercase tracking-widest text-zinc-400 dark:text-zinc-500 mb-2">
             TIMELINE &middot; CAREER & LEADERSHIP
           </div>
-          <h2 className="text-2xl md:text-3xl font-bold tracking-tight">
-            <span className="text-zinc-400 font-mono text-sm mr-3 font-normal">02</span>
-            EXPERIENCE
+          <h2 className="section-display text-4xl md:text-6xl font-bold tracking-tight">
+            <span className="section-number">02</span> EXPERIENCE
           </h2>
         </div>
         <Link 
@@ -54,7 +53,7 @@ export const Experience: React.FC = () => {
             transition={{ duration: 0.3, delay: i * 0.04 }}
             className="group"
           >
-            <div className="grid grid-cols-1 md:grid-cols-[130px_minmax(0,1fr)_minmax(0,1.2fr)_36px] gap-2 md:gap-4 lg:gap-6 items-center py-4 border-b border-zinc-100 dark:border-zinc-800/60 hover:bg-zinc-50/80 dark:hover:bg-zinc-900/30 px-2 -mx-2 rounded-sm transition-colors">
+            <div className="experience-row grid grid-cols-1 md:grid-cols-[130px_minmax(0,1fr)_minmax(0,1.2fr)_36px] gap-2 md:gap-4 lg:gap-6 items-center py-5 md:py-6 border-b border-zinc-800 px-3 -mx-3 transition-colors">
               <div className="font-mono text-xs text-zinc-500 dark:text-zinc-400">
                 {exp.date}
               </div>
