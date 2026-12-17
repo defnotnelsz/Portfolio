@@ -1,6 +1,6 @@
 import React, { useEffect } from 'react';
 import { projects } from '../data/projects';
-import { motion } from 'framer-motion';
+import { motion, MotionConfig } from 'framer-motion';
 import { ArrowUpRight, ArrowLeft } from 'lucide-react';
 import { Link, useLocation } from 'react-router-dom';
 import { useTheme } from '../hooks/useTheme';
@@ -35,7 +35,8 @@ export const ProjectsPage: React.FC = () => {
   };
 
   return (
-    <div className="min-h-screen px-5 sm:px-8 md:px-10 lg:px-12 max-w-5xl mx-auto py-12 md:py-16">
+    <MotionConfig reducedMotion="user">
+    <div className="portfolio-shell min-h-screen px-5 sm:px-8 md:px-10 lg:px-12 max-w-5xl mx-auto py-12 md:py-16">
       <nav className="mb-10 md:mb-16">
         <Link 
           to="/#projects" 
@@ -200,10 +201,11 @@ export const ProjectsPage: React.FC = () => {
         })}
       </div>
 
-      <footer className="mt-24 py-10 border-t border-zinc-200 dark:border-zinc-800/50 text-[11px] md:text-xs text-zinc-500 font-mono flex justify-between">
+      <footer className="mt-24 py-10 border-t border-zinc-200 dark:border-zinc-800/50 text-[11px] md:text-xs text-zinc-500 font-mono flex flex-col sm:flex-row sm:items-center justify-between gap-3">
         <span>&copy; {currentYear} Janelie Sayson Blanco.</span>
         <span>Professional Portfolio</span>
       </footer>
     </div>
+    </MotionConfig>
   );
 };

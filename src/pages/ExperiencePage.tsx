@@ -24,7 +24,7 @@ export const ExperiencePage: React.FC = () => {
   }, []);
 
   return (
-    <div className="min-h-screen w-full bg-[#0a0a0a] text-zinc-100 font-sans selection:bg-zinc-800 flex justify-center">
+    <div className="portfolio-shell min-h-screen w-full bg-[#0a0a0a] text-zinc-100 font-sans selection:bg-zinc-800 flex justify-center">
       <div className="w-full max-w-[1380px] flex min-h-screen relative">
         <Sidebar 
           sections={sections} 
@@ -126,7 +126,7 @@ export const ExperiencePage: React.FC = () => {
               ))}
             </div>
 
-            <footer className="mt-24 py-10 border-t border-zinc-200 dark:border-zinc-800/50 text-[11px] md:text-xs text-zinc-500 font-mono flex justify-between">
+            <footer className="mt-24 py-10 border-t border-zinc-200 dark:border-zinc-800/50 text-[11px] md:text-xs text-zinc-500 font-mono flex flex-col sm:flex-row sm:items-center justify-between gap-3">
               <span>&copy; {currentYear} Janelie Sayson Blanco.</span>
               <span>Professional Portfolio</span>
             </footer>

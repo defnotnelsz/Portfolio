@@ -2,6 +2,39 @@ import React from 'react';
 import { stack } from '../data/stack';
 import { motion } from 'framer-motion';
 
+const technologyDescriptions: Record<string, string> = {
+  React: 'JavaScript library for building component-based user interfaces.',
+  TypeScript: 'Typed superset of JavaScript used to catch errors during development.',
+  JavaScript: 'Programming language used for browser and server applications.',
+  'Next.js': 'React framework for routing, rendering, and full-stack web features.',
+  Vite: 'Development server and build tool for modern web projects.',
+  'Tailwind CSS': 'Utility-first CSS framework for composing interface styles.',
+  'Framer Motion': 'React animation library for interface transitions and gestures.',
+  'Styled Components': 'CSS-in-JS library for component-scoped styles.',
+  Prettier: 'Code formatter that keeps source files consistently styled.',
+  Webpack: 'Module bundler that builds application assets and dependencies.',
+  ESLint: 'Static analysis tool for finding code issues and enforcing rules.',
+  'Vue.js': 'JavaScript framework for building component-based interfaces.',
+  Python: 'General-purpose programming language used in application and data work.',
+  FastAPI: 'Python framework for building typed HTTP APIs.',
+  PostgreSQL: 'Relational database with SQL, transactions, and extensible data types.',
+  Laravel: 'PHP framework for web applications and server-side APIs.',
+  'Node.js': 'JavaScript runtime for server-side and command-line applications.',
+  Java: 'General-purpose, object-oriented programming language and runtime.',
+  'Express.js': 'Minimal web framework for Node.js services and APIs.',
+  AWS: 'Cloud platform offering compute, storage, networking, and managed services.',
+  'GitHub Actions': 'Workflow automation for repository checks and deployments.',
+  'AWS CloudFormation': 'Infrastructure as code for defining AWS resources.',
+  Docker: 'Container tooling for packaging applications and their runtime dependencies.',
+  Git: 'Version control system for tracking source changes.',
+  GitHub: 'Git hosting platform for repositories and collaboration.',
+  GitLab: 'Git hosting and DevOps platform for source collaboration.',
+  'VS Code': 'Source code editor with extensions and integrated debugging tools.',
+  'JetBrains IntelliJ': 'Integrated development environment for Java and other languages.',
+  Discord: 'Communication platform for voice, text, and community channels.',
+  Teams: 'Workplace communication and collaboration platform.',
+};
+
 export const Stack: React.FC = () => {
   return (
     <section id="stack" className="py-16 md:py-20 lg:py-24 border-t border-zinc-200/70 dark:border-zinc-800/70">
@@ -36,12 +69,15 @@ export const Stack: React.FC = () => {
 
             <div className="flex flex-wrap gap-2">
               {cat.items.map((item) => (
-                <span 
+                <abbr
                   key={item}
-                  className="px-2.5 py-1 border border-zinc-200/80 dark:border-zinc-800/80 rounded-xs font-mono text-xs text-zinc-700 dark:text-zinc-300 bg-zinc-50/60 dark:bg-zinc-900/40 hover:border-zinc-400 dark:hover:border-zinc-600 transition-colors"
+                  title={technologyDescriptions[item]}
+                  aria-label={`${item}: ${technologyDescriptions[item]}`}
+                  tabIndex={0}
+                  className="not-italic no-underline px-2.5 py-1 border border-zinc-200/80 dark:border-zinc-800/80 rounded-xs font-mono text-xs text-zinc-700 dark:text-zinc-300 bg-zinc-50/60 dark:bg-zinc-900/40 hover:-translate-y-px hover:border-zinc-400 dark:hover:border-zinc-600 transition-[transform,border-color] motion-reduce:transition-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-zinc-500"
                 >
                   {item}
-                </span>
+                </abbr>
               ))}
             </div>
           </motion.div>

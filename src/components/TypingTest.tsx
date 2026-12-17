@@ -8,6 +8,12 @@ import {
 import { motion, AnimatePresence } from 'framer-motion';
 import { clsx } from 'clsx';
 import { ConfettiCanvas } from './ConfettiCanvas';
+import {
+  clearTypingStatistics,
+  readTypingStatistics,
+  saveTypingRace,
+  type TypingStatistics,
+} from '../data/typing/statistics';
 
 // Pixel Art Racer SVG component
 const PixelCar: React.FC<{
@@ -222,15 +228,38 @@ export const TypingTest: React.FC = () => {
     setDuration,
     handleInput, 
     resetTest, 
+    retrySameTest,
     stats 
   } = useTypingTest('easy', 15);
 
   const inputRef = useRef<HTMLInputElement>(null);
+  const modalRef = useRef<HTMLDivElement>(null);
+  const retryButtonRef = useRef<HTMLButtonElement>(null);
+  const returnFocusRef = useRef<HTMLElement | null>(null);
+  const recordedFinishRef = useRef(false);
   const [isTestOpen, setIsTestOpen] = useState(false);
+  const [personalStats, setPersonalStats] = useState<TypingStatistics>(readTypingStatistics);
 
   const targetBenchmark = getBenchmark(difficulty, duration);
   // Celebratory burst activates strictly when test finishes with score beating benchmark
   const isWinner = isFinished && stats.wpm > targetBenchmark;
+
+  useEffect(() => {
+    if (!isFinished) {
+      recordedFinishRef.current = false;
+      return;
+    }
+    if (recordedFinishRef.current || input.length === 0 || timeElapsed <= 0) return;
+
+    recordedFinishRef.current = true;
+    setPersonalStats(saveTypingRace(personalStats, {
+      difficulty,
+      duration,
+      wpm: stats.wpm,
+      accuracy: stats.accuracy,
+      won: stats.wpm > targetBenchmark,
+    }));
+  }, [difficulty, duration, input.length, isFinished, personalStats, stats.accuracy, stats.wpm, targetBenchmark, timeElapsed]);
 
   const focusInput = () => {
     setTimeout(() => inputRef.current?.focus(), 50);
@@ -245,27 +274,58 @@ export const TypingTest: React.FC = () => {
         resetTest();
       }
       if (e.key === 'Tab') {
-        e.preventDefault();
-        resetTest();
-        focusInput();
+        return;
       }
-      if (e.key === 'Enter' && (isFinished || !isActive)) {
+      if (e.key === 'Enter' && (isFinished || !isActive) && e.target === inputRef.current) {
         e.preventDefault();
-        resetTest();
+        retrySameTest();
         focusInput();
       }
     };
 
     window.addEventListener('keydown', handleKeyDown);
     return () => window.removeEventListener('keydown', handleKeyDown);
-  }, [isTestOpen, isFinished, isActive, resetTest]);
+  }, [isTestOpen, isFinished, isActive, retrySameTest, resetTest]);
 
   useEffect(() => {
     if (isTestOpen) {
       const timer = setTimeout(() => inputRef.current?.focus(), 50);
       return () => clearTimeout(timer);
     }
+    if (returnFocusRef.current?.isConnected) returnFocusRef.current.focus();
+    return undefined;
   }, [isTestOpen]);
+
+  useEffect(() => {
+    if (!isFinished) return;
+    const frame = requestAnimationFrame(() => retryButtonRef.current?.focus());
+    return () => cancelAnimationFrame(frame);
+  }, [isFinished]);
+
+  useEffect(() => {
+    const openTest = () => {
+      returnFocusRef.current = document.activeElement instanceof HTMLElement ? document.activeElement : null;
+      setIsTestOpen(true);
+    };
+    window.addEventListener('portfolio:open-typing-test', openTest);
+    return () => window.removeEventListener('portfolio:open-typing-test', openTest);
+  }, []);
+
+  const handleModalKeyDown = (event: React.KeyboardEvent<HTMLDivElement>) => {
+    if (event.key !== 'Tab' || !modalRef.current) return;
+    const focusable = Array.from(modalRef.current.querySelectorAll<HTMLElement>('button:not([disabled]), input:not([disabled])'))
+      .filter((element) => element.getClientRects().length > 0);
+    if (focusable.length === 0) return;
+    const first = focusable[0];
+    const last = focusable[focusable.length - 1];
+    if (event.shiftKey && document.activeElement === first) {
+      event.preventDefault();
+      last.focus();
+    } else if (!event.shiftKey && document.activeElement === last) {
+      event.preventDefault();
+      first.focus();
+    }
+  };
 
   const currentDurationLabel = DURATION_OPTIONS.find(d => d.value === duration)?.label || `${duration} SEC`;
   const currentDifficultyLabel = DIFFICULTY_OPTIONS.find(d => d.value === difficulty)?.label || difficulty.toUpperCase();
@@ -305,6 +365,8 @@ export const TypingTest: React.FC = () => {
     : stats.wpm === targetBenchmark
     ? "So close! You tied my exact WPM!"
     : "Not quite fast enough! Care for a rematch?";
+  const passageWindowStart = Math.max(0, input.length - 24);
+  const passageWindowEnd = Math.min(passage.length, input.length + 180);
 
   return (
     <section id="typing-test" className="py-16 md:py-20 lg:py-24 border-t border-zinc-200/70 dark:border-zinc-800/70">
@@ -335,9 +397,11 @@ export const TypingTest: React.FC = () => {
             {DIFFICULTY_OPTIONS.map((opt) => (
               <button
                 key={opt.value}
+                type="button"
+                aria-pressed={difficulty === opt.value}
                 onClick={() => setDifficulty(opt.value)}
                 className={clsx(
-                  "px-2.5 py-1 rounded-xs transition-colors uppercase tracking-wider text-[11px]",
+                  "min-h-9 px-3 py-1 rounded-xs transition-colors uppercase tracking-wider text-[11px] whitespace-nowrap",
                   difficulty === opt.value
                     ? "bg-zinc-900 text-white dark:bg-white dark:text-zinc-900 font-semibold"
                     : "text-zinc-600 dark:text-zinc-400 hover:text-zinc-900 dark:hover:text-zinc-100"
@@ -353,9 +417,11 @@ export const TypingTest: React.FC = () => {
             {DURATION_OPTIONS.map((opt) => (
               <button
                 key={opt.value}
+                type="button"
+                aria-pressed={duration === opt.value}
                 onClick={() => setDuration(opt.value)}
                 className={clsx(
-                  "px-2.5 py-1 rounded-xs transition-colors uppercase tracking-wider text-[11px]",
+                  "min-h-9 px-3 py-1 rounded-xs transition-colors uppercase tracking-wider text-[11px] whitespace-nowrap",
                   duration === opt.value
                     ? "bg-zinc-900 text-white dark:bg-white dark:text-zinc-900 font-semibold"
                     : "text-zinc-600 dark:text-zinc-400 hover:text-zinc-900 dark:hover:text-zinc-100"
@@ -368,11 +434,45 @@ export const TypingTest: React.FC = () => {
         </div>
 
         <button
-          onClick={() => setIsTestOpen(true)}
-          className="bg-zinc-900 text-white dark:bg-white dark:text-zinc-900 px-8 py-3.5 text-xs font-mono uppercase tracking-widest font-semibold hover:bg-zinc-800 dark:hover:bg-zinc-100 transition-colors inline-flex items-center gap-2"
+          onClick={() => {
+            returnFocusRef.current = document.activeElement instanceof HTMLElement ? document.activeElement : null;
+            setIsTestOpen(true);
+          }}
+          className="bg-zinc-900 text-white dark:bg-white dark:text-zinc-900 px-8 py-3.5 text-xs font-mono uppercase tracking-widest font-semibold hover:bg-zinc-800 dark:hover:bg-zinc-100 transition-colors inline-flex items-center gap-2 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-zinc-500 focus-visible:ring-offset-2 dark:focus-visible:ring-offset-[#0a0a0a]"
         >
           <span>Start Typing Test</span>
         </button>
+
+        <div className="mt-8 w-full max-w-2xl border-t border-zinc-200 dark:border-zinc-800 pt-5 text-left">
+          <div className="flex flex-wrap items-end justify-between gap-4">
+            <div>
+              <div className="font-mono text-[10px] uppercase tracking-widest text-zinc-400 dark:text-zinc-500 mb-2">PERSONAL RECORDS · THIS DEVICE</div>
+              <div className="flex flex-wrap gap-x-5 gap-y-1 font-mono text-xs text-zinc-600 dark:text-zinc-300" aria-live="polite">
+                <span>BEST <strong className="text-zinc-900 dark:text-zinc-100">{personalStats.totalRaces ? `${personalStats.bestWpm} WPM` : '—'}</strong></span>
+                <span>AVG <strong className="text-zinc-900 dark:text-zinc-100">{personalStats.totalRaces ? `${Math.round(personalStats.totalWpm / personalStats.totalRaces)} WPM` : '—'}</strong></span>
+                <span>ACCURACY <strong className="text-zinc-900 dark:text-zinc-100">{personalStats.totalRaces ? `${personalStats.bestAccuracy}%` : '—'}</strong></span>
+                <span>RACES <strong className="text-zinc-900 dark:text-zinc-100">{personalStats.totalRaces}</strong></span>
+                <span>WON <strong className="text-zinc-900 dark:text-zinc-100">{personalStats.racesWon}</strong></span>
+              </div>
+              <p className="mt-2 font-mono text-[10px] text-zinc-500">
+                {currentDifficultyLabel} · {currentDurationLabel} BEST: <strong className="text-zinc-700 dark:text-zinc-300">{personalStats.records[`${difficulty}-${duration}`] ? `${personalStats.records[`${difficulty}-${duration}`]} WPM` : '—'}</strong>
+              </p>
+              {personalStats.recent.length > 0 && (
+                <p className="mt-2 font-mono text-[10px] text-zinc-500" aria-label="Most recent race">
+                  LAST RACE · {personalStats.recent[0].difficulty.toUpperCase()} / {personalStats.recent[0].duration}s · {personalStats.recent[0].wpm} WPM · {personalStats.recent[0].accuracy}% ACC
+                </p>
+              )}
+            </div>
+            <button
+              type="button"
+              disabled={personalStats.totalRaces === 0}
+              onClick={() => setPersonalStats(clearTypingStatistics())}
+              className="font-mono text-[10px] uppercase tracking-wider text-zinc-500 underline decoration-zinc-300 underline-offset-4 hover:text-zinc-900 disabled:cursor-not-allowed disabled:opacity-40 dark:decoration-zinc-700 dark:hover:text-zinc-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-zinc-500"
+            >
+              Reset records
+            </button>
+          </div>
+        </div>
       </div>
 
       <AnimatePresence>
@@ -384,6 +484,8 @@ export const TypingTest: React.FC = () => {
             role="dialog"
             aria-modal="true"
             aria-label="Typing test modal"
+            ref={modalRef}
+            onKeyDown={handleModalKeyDown}
             className="fixed inset-0 z-50 bg-white/95 dark:bg-[#0a0a0a]/95 backdrop-blur-md flex flex-col pt-12 md:pt-16 px-4 md:px-16 lg:px-24 overflow-y-auto"
           >
             <ConfettiCanvas active={isWinner} />
@@ -511,13 +613,15 @@ export const TypingTest: React.FC = () => {
                   {DIFFICULTY_OPTIONS.map((opt) => (
                     <button
                       key={opt.value}
+                      type="button"
                       disabled={isActive}
+                      aria-pressed={difficulty === opt.value}
                       onClick={() => {
                         setDifficulty(opt.value);
                         focusInput();
                       }}
                       className={clsx(
-                        "px-2.5 py-1 rounded-xs transition-colors uppercase tracking-wider text-[11px]",
+                        "min-h-9 px-3 py-1 rounded-xs transition-colors uppercase tracking-wider text-[11px] whitespace-nowrap",
                         isActive && "opacity-60 cursor-not-allowed",
                         difficulty === opt.value
                           ? "bg-zinc-900 text-white dark:bg-white dark:text-zinc-900 font-semibold"
@@ -534,13 +638,15 @@ export const TypingTest: React.FC = () => {
                   {DURATION_OPTIONS.map((opt) => (
                     <button
                       key={opt.value}
+                      type="button"
                       disabled={isActive}
+                      aria-pressed={duration === opt.value}
                       onClick={() => {
                         setDuration(opt.value);
                         focusInput();
                       }}
                       className={clsx(
-                        "px-2.5 py-1 rounded-xs transition-colors uppercase tracking-wider text-[11px]",
+                        "min-h-9 px-3 py-1 rounded-xs transition-colors uppercase tracking-wider text-[11px] whitespace-nowrap",
                         isActive && "opacity-60 cursor-not-allowed",
                         duration === opt.value
                           ? "bg-zinc-900 text-white dark:bg-white dark:text-zinc-900 font-semibold"
@@ -553,6 +659,19 @@ export const TypingTest: React.FC = () => {
                 </div>
               </div>
 
+              {!isActive && !isFinished && (
+                <div className="mb-4 flex flex-wrap items-center justify-between gap-3 font-mono text-[10px] uppercase tracking-wider text-zinc-500">
+                  <span>TEXT POOL · {difficulty.toUpperCase()}</span>
+                  <button
+                    type="button"
+                    onClick={() => { resetTest(); focusInput(); }}
+                    className="border border-zinc-200 dark:border-zinc-700 px-3 py-2 min-h-10 hover:border-zinc-500 hover:text-zinc-900 dark:hover:border-zinc-400 dark:hover:text-zinc-100 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-zinc-500"
+                  >
+                    New Text ↻
+                  </button>
+                </div>
+              )}
+
               {!isFinished ? (
                 <>
                   {/* Typing Passage Box */}
@@ -562,8 +681,9 @@ export const TypingTest: React.FC = () => {
                     role="region"
                     aria-label="Typing test passage"
                   >
-                    <div className="text-xl md:text-2xl lg:text-3xl font-mono leading-relaxed text-zinc-300 dark:text-zinc-700 select-none">
-                      {passage.split('').map((char, index) => {
+                    <div aria-hidden="true" className="text-xl md:text-2xl lg:text-3xl font-mono leading-relaxed text-zinc-300 dark:text-zinc-700 select-none">
+                      {passage.slice(passageWindowStart, passageWindowEnd).split('').map((char, relativeIndex) => {
+                        const index = passageWindowStart + relativeIndex;
                         let colorClass = '';
                         if (index < input.length) {
                           colorClass = input[index] === char 
@@ -580,6 +700,8 @@ export const TypingTest: React.FC = () => {
                         );
                       })}
                     </div>
+
+                    <p className="sr-only">{passage}</p>
                     
                     <input
                       ref={inputRef}
@@ -587,12 +709,14 @@ export const TypingTest: React.FC = () => {
                       value={input}
                       onChange={(e) => handleInput(e.target.value)}
                       aria-label="Typing test input"
+                      aria-describedby="typing-test-instructions"
                       className="absolute inset-0 opacity-0 cursor-default"
                       autoComplete="off"
                       autoCorrect="off"
                       autoCapitalize="off"
                       spellCheck="false"
                     />
+                    <span id="typing-test-instructions" className="sr-only">Type the passage shown above. The timer begins with your first character.</span>
                   </div>
 
                   {/* Real-time Car Racing Track beneath typing passage */}
@@ -616,7 +740,7 @@ export const TypingTest: React.FC = () => {
                     <div className="font-mono text-xs uppercase tracking-widest text-zinc-400 dark:text-zinc-500 mb-2">
                       RACE FINISH &middot; MODE: {currentDifficultyLabel} ({currentDurationLabel})
                     </div>
-                    <h3 className="text-3xl md:text-4xl font-bold tracking-tight mb-2">
+                    <h3 className="text-3xl md:text-4xl font-bold tracking-tight mb-2" role="status" aria-live="polite">
                       {resultHeading}
                     </h3>
                     <p className="font-mono text-xs sm:text-sm text-zinc-500 dark:text-zinc-400 max-w-md mx-auto">
@@ -683,22 +807,30 @@ export const TypingTest: React.FC = () => {
                     </div>
                   </div>
 
-                  <div className="flex gap-4 mb-2">
+                  <div className="flex flex-wrap justify-center gap-3 mb-2">
                     <button
+                      ref={retryButtonRef}
                       onClick={() => { 
-                        resetTest(); 
+                        retrySameTest();
                         focusInput(); 
                       }}
-                      className="bg-zinc-900 text-white dark:bg-white dark:text-zinc-900 px-8 py-3.5 text-xs font-mono uppercase tracking-widest font-semibold hover:bg-zinc-800 dark:hover:bg-zinc-100 transition-colors"
+                      className="bg-zinc-900 text-white dark:bg-white dark:text-zinc-900 px-6 py-3.5 text-xs font-mono uppercase tracking-widest font-semibold hover:bg-zinc-800 dark:hover:bg-zinc-100 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-zinc-500"
                     >
-                      Try Again
+                      Retry Same Text
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => { resetTest(); focusInput(); }}
+                      className="border border-zinc-300 dark:border-zinc-700 px-6 py-3.5 text-xs font-mono uppercase tracking-widest font-semibold text-zinc-700 dark:text-zinc-200 hover:border-zinc-500 dark:hover:border-zinc-400 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-zinc-500"
+                    >
+                      New Text
                     </button>
                   </div>
                 </motion.div>
               )}
               
               <div className="mt-8 text-center text-[11px] font-mono text-zinc-400 uppercase tracking-widest">
-                <span className="mr-6">TAB / ENTER to restart</span>
+                <span className="mr-6">TAB TO NAVIGATE · ENTER RETRIES</span>
                 <span>ESC to close</span>
               </div>
             </div>

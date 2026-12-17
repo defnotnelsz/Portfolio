@@ -67,3 +67,29 @@
   bottom: -6px;
   right: -5px;
 }
+
+/* Portfolio-only tokens and accessibility rules. The protected About route does not use this scope. */
+.portfolio-shell {
+  --portfolio-bg: #0a0a0a;
+  --portfolio-surface: #111113;
+  --portfolio-border: #27272a;
+  --portfolio-text: #f4f4f5;
+  --portfolio-muted: #a1a1aa;
+  --portfolio-micro: 140ms;
+  --portfolio-transition: 220ms;
+}
+
+.portfolio-shell :focus-visible {
+  outline: 2px solid #a1a1aa;
+  outline-offset: 3px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .portfolio-shell,
+  .portfolio-shell * {
+    scroll-behavior: auto !important;
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}
