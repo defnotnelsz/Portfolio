@@ -44,14 +44,13 @@ export const Contact: React.FC = () => {
   };
 
   return (
-    <section id="contact" className="py-16 md:py-20 lg:py-24 border-t border-zinc-200/70 dark:border-zinc-800/70 min-h-[50vh] flex flex-col justify-center">
+    <section id="contact" className="portfolio-section section-contact relative overflow-hidden py-20 md:py-28 lg:py-36 border-t border-zinc-800 min-h-[60vh] flex flex-col justify-center">
       <div className="mb-10 md:mb-12">
         <div className="font-mono text-[10px] md:text-[11px] uppercase tracking-widest text-zinc-400 dark:text-zinc-500 mb-2">
           GET IN TOUCH // INQUIRIES & NETWORKING
         </div>
-        <h2 className="text-2xl md:text-3xl font-bold tracking-tight">
-          <span className="text-zinc-400 font-mono text-sm mr-3 font-normal">05</span>
-          CONTACT
+        <h2 className="section-display text-4xl md:text-6xl font-bold tracking-tight">
+          <span className="section-number">05</span> CONTACT
         </h2>
       </div>
       

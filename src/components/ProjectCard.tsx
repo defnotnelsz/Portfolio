@@ -78,21 +78,21 @@ export const ProjectCard: React.FC<ProjectCardProps> = ({
       <motion.div
         whileHover={{ y: -3 }}
         transition={{ duration: 0.2 }}
-        className="group border border-zinc-200 dark:border-zinc-800 p-2 md:p-3 bg-white dark:bg-[#0a0a0a] transition-all duration-200 hover:border-zinc-400 dark:hover:border-zinc-600"
+        className="project-feature group relative border border-zinc-700 p-3 md:p-5 bg-[#101011] transition-all duration-300 hover:border-lime-300/70"
       >
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 lg:gap-8 items-stretch">
           <Link
             to={`/projects#${project.id}`}
             aria-label={`View ${project.name} case study`}
-            className="lg:col-span-7 aspect-[16/10] md:aspect-[16/9] block focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-zinc-900 dark:focus-visible:ring-zinc-100"
+            className="project-feature-media lg:col-span-7 aspect-[16/10] md:aspect-[16/9] block focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-lime-300"
           >
             {imageElement}
           </Link>
 
-          <div className="lg:col-span-5 flex flex-col justify-between py-2">
+          <div className="project-feature-copy lg:col-span-5 flex flex-col justify-between py-2 md:py-4">
             <div>
               <div className="flex items-center justify-between gap-3 mb-3 pb-3 border-b border-zinc-100 dark:border-zinc-900 font-mono text-[11px] text-zinc-400 dark:text-zinc-500 uppercase tracking-wider">
-                <span>[ 0{index + 1} // FEATURED ]</span>
+                <span className="text-lime-300">[ 0{index + 1} // FEATURED ]</span>
                 <span className="text-zinc-600 dark:text-zinc-400 font-semibold">{project.category}</span>
               </div>
 
@@ -157,7 +157,7 @@ export const ProjectCard: React.FC<ProjectCardProps> = ({
     <motion.div
       whileHover={{ y: -3 }}
       transition={{ duration: 0.2 }}
-      className="group border border-zinc-200 dark:border-zinc-800 p-2 md:p-3 flex flex-col h-full bg-white dark:bg-[#0a0a0a] transition-all duration-200 hover:border-zinc-400 dark:hover:border-zinc-600"
+      className="project-card group border border-zinc-800 p-2 md:p-3 flex flex-col h-full bg-[#101011] transition-all duration-300 hover:border-lime-300/70"
     >
       <div className="flex items-center justify-between gap-2 mb-3 pb-2.5 border-b border-zinc-100 dark:border-zinc-900 font-mono text-[10px] text-zinc-400 dark:text-zinc-500 uppercase tracking-wider">
         <span>[ 0{index + 1} ]</span>
@@ -175,7 +175,7 @@ export const ProjectCard: React.FC<ProjectCardProps> = ({
       <div className="flex flex-col flex-1 px-1">
         <Link
           to={`/projects#${project.id}`}
-          className="text-xl font-bold tracking-tight mb-2 hover:text-zinc-600 dark:hover:text-zinc-300 transition-colors focus-visible:outline-none"
+              className="text-2xl md:text-3xl font-bold tracking-tight mb-2 hover:text-lime-200 transition-colors focus-visible:outline-none"
         >
           {project.name}
         </Link>
